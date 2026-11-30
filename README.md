@@ -12,9 +12,7 @@ The Cooperative Election Study (the CCES until 2020) is an online survey of U.S.
 
 ## Terms of use
 
-The four Dataverse datasets, data and guides, are released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The terms were reviewed on 2026-11-20: the metadata, documentation and common-format data ship, with this notice:
-
-> Source: Cooperative Election Study (CES), Common Content 2020, 2022 and 2024, and the Cumulative CES Common Content, Harvard Dataverse, released under CC0 1.0.
+The four Dataverse datasets, data and guides, are released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). CC0 asks nothing of users, so there is no required notice; cite the datasets as under "How to cite". The terms were reviewed on 2026-11-29: the metadata, documentation and common-format data ship.
 
 The cumulative file's build code (github.com/kuriwaki/cces_cumulative) has no license; it's read for the variable mapping and not redistributed.
 

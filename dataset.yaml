@@ -55,8 +55,7 @@ terms:
   metadata: ship
   llm_processing: allowed
   reviewed_by: Allen Downey
-  reviewed_on: '2026-11-20'
-  notice: "Source: Cooperative Election Study (CES), Common Content 2020, 2022 and 2024, and the Cumulative CES Common Content, Harvard Dataverse, released under CC0 1.0."
+  reviewed_on: '2026-11-29'
 dimensions:
   wave:
     label: "year"
