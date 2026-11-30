@@ -58,7 +58,14 @@ def cumulative_entries(text, names):
         if first.startswith("“") or first.startswith('"'):
             entry["question"] = first
         elif first.startswith("["):
-            entry["description"] = first
+            # The guide sets a description in brackets; when the whole paragraph is one bracketed
+            # span, the brackets are layout. Otherwise ("[If reported voting] ... [Post-election]")
+            # they are part of the text and stay.
+            if re.fullmatch(r"\[[^\[\]]*\]", first):
+                entry["description"] = first[1:-1].strip()
+                entry["description_note"] = "The guide's description, without the brackets it sets it in."
+            else:
+                entry["description"] = first
         # bullets
         bullets, cur = [], None
         for line in body[k:]:

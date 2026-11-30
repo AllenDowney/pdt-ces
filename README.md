@@ -2,17 +2,17 @@
 
 Metadata for the [Cooperative Election Study (CES)](https://dataverse.harvard.edu/dataverse/cces), built to the [PublicDataToolkit](https://github.com/AllenDowney/PublicDataToolkit) standard.
 
-**Status:** started from the PublicDataToolkit template; no records yet.
+**Status:** 22 selected variables of the Cumulative CES Common Content (2006–2025) and 18 in each of the 2020, 2022 and 2024 common-content files, with 90 links saying which yearly variable each cumulative one is built from.
 
 <!-- The sections below are required, in this order (STANDARD.md §2.3; pdt check C11). Replace each placeholder. -->
 
 ## What the dataset is
 
-A large online survey of U.S. adults about elections and politics, run by YouGov since 2006 (as the CCES until 2020), with a common-content file per year and a cumulative file that harmonizes the years.
+The Cooperative Election Study (the CCES until 2020) is an online survey of U.S. adults conducted around November of each year. Each year's common content is its own dataset on Harvard Dataverse; the Cumulative CES Common Content stacks a subset of it, 2006–2025, with values standardized across years.
 
 ## Terms of use
 
-The terms are at https://creativecommons.org/publicdomain/zero/1.0/. Allen Downey reviewed the terms on 2026-11-20: the Dataverse data and guides are CC0 1.0, and the metadata, documentation and common-format data ship, with this notice:
+The four Dataverse datasets, data and guides, are released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The terms were reviewed on 2026-11-20: the metadata, documentation and common-format data ship, with this notice:
 
 > Source: Cooperative Election Study (CES), Common Content 2020, 2022 and 2024, and the Cumulative CES Common Content, Harvard Dataverse, released under CC0 1.0.
 
@@ -30,7 +30,11 @@ The files are listed in [`sources.yaml`](sources.yaml), with where to get each a
 
 ## How to cite
 
-How to cite the dataset (from the publisher) and this repo.
+The cumulative guide asks you to cite the cumulative file as:
+
+> Kuriwaki, Shiro, 2026, "Cumulative CES Common Content", doi:10.7910/DVN/II2DB6, Harvard Dataverse, V12.
+
+Harvard Dataverse gives a citation for each yearly file; they are in [`dataset.yaml`](dataset.yaml) under `citation`. To cite pdt-ces, cite this repository's URL.
 
 ## How to rebuild
 

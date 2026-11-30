@@ -32,7 +32,9 @@ cumulative:
     measure: weight
     from: {2020: commonweight, 2022: commonweight, 2024: commonweight}
     where: "05_stack-cumulative.R: weight_cumulative = weight / size_factor"
-    changes: [renamed, codes_changed]
+    # Not codes_changed: a weight has no codes. Dividing by a known constant per year isn't
+    # `rescaled` either (STANDARD.md §5.2); the note quotes the division.
+    changes: [renamed]
   gender:
     measure: categorical
     from: {2020: gender, 2022: gender4, 2024: gender4}
@@ -114,3 +116,72 @@ cumulative:
     from: {2020: CC20_410, 2022: presvote20post, 2024: presvote20post}
     where: "05_stack-cumulative.R: voted_pres_20 = clps_pres20(voted_pres_20), then 'Did not Vote for this Office' set to NA; clps_pres20() in 05_functions-stack.R collapses the labels to Joe Biden, Donald Trump, Jo Jorgensen, Howie Hawkins, Other, Undervote and Not Sure; std_name() there renames CC20_410 (2020) and presvote20post (2022, 2024) to voted_pres_20"
     changes: [renamed, codes_changed, labels_changed]
+
+# Text a guide gives outside its variable entries, quoted (origin: publisher). The yearly
+# guides describe commonweight in "Using Weights", and the cumulative guide describes case_id
+# under "Metadata and Identifiers".
+guide_text:
+  cumulative:
+    case_id:
+      page: 44
+      location: "\"Identifiers\", p. 44"
+      description: >-
+        The case identifier case_id is unique within the year and is identical to the case
+        identifiers in the individual year's CCES. It should be used in conjunction with year for
+        a unique identifier for the whole dataset. Some individuals across years may be the same
+        YouGov panel respondent with different identifiers; for example the 2007 CCES draws from
+        the 2006 CCES respondents.
+  "2020":
+    commonweight: &commonweight
+      page: 16
+      location: "\"Using Weights\", p. 16"
+      description: >-
+        Respondent group: All respondents. Target population: Adults. We recommend the use of
+        "commonweight" any time researchers wish to characterize the opinions and behaviors of
+        adult Americans. However, use "commonpostweight" when you wish to characterize the
+        opinions and behaviors of adult Americans but you are using any items from the
+        post-election wave of the questionnaire.
+  "2022":
+    commonweight: *commonweight
+  "2024":
+    commonweight:
+      <<: *commonweight
+      page: 17
+      location: "\"Using Weights\", p. 17"
+
+# How each of these was produced (STANDARD.md §4.1): a judgment, with the evidence for each type.
+variable_type:
+  administrative: [year, case_id, caseid]
+  weight: [weight, weight_cumulative, commonweight]
+variable_type_by:
+  author: Claude (PublicDataToolkit Task 81)
+  date: "2026-11-29"
+  notes:
+    administrative: >
+      They identify the study year and the respondent; nobody was asked them. From the labels and
+      the cumulative guide's "Identifiers" section (p. 44).
+    weight: >
+      From the guides' weight sections: the cumulative guide's "Weights" (pp. 11-12) and each
+      year's "Using Weights".
+
+# Notes from checking the data, where the guides say nothing (origin: hand, dated).
+data_notes:
+  author: Claude (PublicDataToolkit Task 81)
+  date: "2026-11-29"
+  notes:
+    "2020":
+      hispanic: >-
+        Checked in the data against race: the 5,180 respondents who answered Hispanic to race
+        have no value here (not asked); everyone else was asked.
+    "2022":
+      hispanic: >-
+        Checked in the data against race: of the 5,357 respondents who answered Hispanic to race,
+        2,652 have Yes, 65 have No and 2,640 have no value. In 2020 none of them were asked, and in
+        2024 all of them have Yes, so the share answering Yes isn't comparable across the three
+        years.
+    "2024":
+      hispanic: >-
+        Checked in the data against race: all 5,150 respondents who answered Hispanic to race have
+        Yes here, and every respondent has a value. In 2020 those respondents weren't asked, and in
+        2022 about half were. The cumulative guide says of its hispanic: "From 2024, the value ...
+        for all those who said they were Hispanic appear to have been set to Yes."

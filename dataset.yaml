@@ -3,11 +3,33 @@
 standard_version: "0.1"
 id: ces
 title: "Cooperative Election Study (CES)"
+short_title: CES
+kind: survey
 publisher:
-  name: "Cooperative Election Study (Harvard Dataverse)"
+  name: "Cooperative Election Study"
+  short_name: CES
   url: "https://cces.gov.harvard.edu/"
 url: "https://dataverse.harvard.edu/dataverse/cces"
-description: "A large online survey of U.S. adults about elections and politics, run by YouGov since 2006 (as the CCES until 2020), with a common-content file per year and a cumulative file that harmonizes the years."
+scope: "selected: demographics, party identification, ideology, presidential approval, views of the economy, turnout intention and the 2020 presidential vote, with the year, the case IDs and the weights"
+description: >-
+  The Cooperative Election Study (called the Cooperative Congressional Election
+  Study, CCES, until 2020) is an online survey of U.S. adults conducted around
+  November of each year, on political behavior and public opinion. Each year's
+  common content is released as its own dataset. The Cumulative CES Common
+  Content stacks a subset of the common content from 2006 to 2025 into one file,
+  standardizing its values across years; its guide says it makes some
+  modifications to the yearly datasets to keep the years comparable.
+citation: >-
+  Kuriwaki, Shiro, 2026, "Cumulative CES Common Content", doi:10.7910/DVN/II2DB6,
+  Harvard Dataverse, V12 (the form in the cumulative guide). For the yearly files,
+  Harvard Dataverse's citations for the versions used here (the 2022 guide gives
+  the same form with V2, the version when it was written): Schaffner, Brian; Ansolabehere, Stephen; Luks,
+  Sam, 2021, "Cooperative Election Study Common Content, 2020",
+  doi:10.7910/DVN/E9N6PH, Harvard Dataverse, V4. Schaffner, Brian; Ansolabehere,
+  Stephen; Shih, Marissa, 2023, "Cooperative Election Study Common Content, 2022",
+  doi:10.7910/DVN/PR4L8P, Harvard Dataverse, V4. Schaffner, Brian; Shih, Marissa;
+  Ansolabehere, Stephen; Pope, Jeremy, 2025, "Cooperative Election Study Common
+  Content, 2024", doi:10.7910/DVN/X11EP6, Harvard Dataverse, V9.
 # Terms are decided by a person, never by an agent or this template (STANDARD.md §8).
 # Quote what the terms pages say in `summary`, then have a person set each field
 # to ship or build-only and fill reviewed_by and reviewed_on. `unknown` blocks
@@ -15,12 +37,19 @@ description: "A large online survey of U.S. adults about elections and politics,
 terms:
   url: "https://creativecommons.org/publicdomain/zero/1.0/"
   summary: >-
-    What the sources say: each Dataverse dataset used here
-    (Cumulative CES Common Content, doi:10.7910/DVN/II2DB6, and the Common Content of 2020,
-    2022 and 2024, doi:10.7910/DVN/E9N6PH, PR4L8P and X11EP6) shows the license "CC0 1.0"
-    in its Dataverse metadata, with no custom terms of use. The cumulative file's build code
-    (github.com/kuriwaki/cces_cumulative) has no license file; this repo reads it for the
-    variable mapping and doesn't redistribute it.
+    Each Harvard Dataverse dataset used here (the Cumulative CES Common Content,
+    doi:10.7910/DVN/II2DB6, and the Common Content of 2020, 2022 and 2024,
+    doi:10.7910/DVN/E9N6PH, PR4L8P and X11EP6) is released under CC0 1.0, a public
+    domain dedication, with no further terms of use (Dataverse's metadata, checked
+    2026-11-29); the guides are files in those datasets. CC0 asks nothing of
+    users; the cumulative guide gives the form in which to cite it. The cumulative file's build code on GitHub
+    (github.com/kuriwaki/cces_cumulative) has no license file; pdt-ces reads it for
+    how each cumulative variable is built and doesn't redistribute it.
+  basis: >-
+    CC0 1.0 waives all rights in the datasets, including the guides in them, so the
+    converted data, the documentation and the records may be shared. The build
+    code, which has no license, is not shared: the records cite it and describe
+    what it does.
   data: ship
   documentation: ship
   metadata: ship
@@ -32,7 +61,9 @@ dimensions:
   wave:
     label: "year"
     column: year
-    note: The year of the study. A cumulative-file row's wave is its `year`.
+    note: >-
+      The cumulative file holds 20 years, 2006 to 2025, in its year column; each yearly file
+      holds one year.
 releases:
   - id: "cumulative"
     label: "Cumulative CES Common Content, 2006-2025 (Dataverse version 12.0)"
@@ -47,11 +78,24 @@ releases:
     design:
       weights: [weight, weight_cumulative]
       note: >
-        The guide: weight is each year's survey weight; weight_cumulative is weight divided by a
-        constant within each year, to make years comparable. The cumulative file has no strata or
-        PSU variables. Not in this slice: weight_post, vvweight, vvweight_post.
+        From the cumulative guide: weight is each year's survey weight for the pre-election
+        survey, recomputed in even years after vote validation; it is "not necessarily to adjust
+        post-election wave respondents" (for those the guide points to weight_post, which pdt-ces
+        doesn't cover). weight_cumulative is weight divided by a factor for each year, proportional
+        to its number of respondents (from 0.34 in 2007 to 2.21 in 2016, in the guide's table), so
+        that every year has the same total weight. Pooled across years, a respondent in a large
+        year (most even years) therefore counts several times less than one in a small year.
+        Within one year the two weights are proportional, so shares and means are the same with
+        either. In the data (checked 2026-11-29), weight sums to each year's number of respondents
+        and weight_cumulative sums to 29,250 in every year; 141 respondents in 2010 have weight 0;
+        in 2020, 2022 and 2024, weight equals the yearly file's commonweight. The guides give no
+        strata or cluster variables: YouGov draws a matched sample from its online panel and
+        weights it (the yearly guides' "Sampling and Sample Matching"). Other weights in the file
+        that pdt-ces doesn't cover: weight_post (post-election wave), vvweight and vvweight_post
+        (validated registered voters).
   - id: "2020"
     label: "Cooperative Election Study Common Content, 2020 (Dataverse version 4.0)"
+    date: "2022-02-14"
     status: current
     sources: [ces2020-dta, ces2020-guide]
     tables:
@@ -61,8 +105,14 @@ releases:
         key: [caseid]
     design:
       weights: [commonweight]
+      note: >
+        commonweight weights all respondents to adults. The guide says to use commonpostweight
+        (not covered here) with any item from the post-election wave, and vvweight or
+        vvweight_post (not covered) for registered or validated voters. The guide gives no strata or
+        cluster variables: YouGov draws a matched sample from its online panel.
   - id: "2022"
     label: "Cooperative Election Study Common Content, 2022 (Dataverse version 4.0)"
+    date: "2024-04-23"
     status: current
     sources: [ces2022-dta, ces2022-guide]
     tables:
@@ -72,8 +122,14 @@ releases:
         key: [caseid]
     design:
       weights: [commonweight]
+      note: >
+        commonweight weights all respondents to adults. The guide says to use commonpostweight
+        (not covered here) with any item from the post-election wave, and vvweight or
+        vvweight_post (not covered) for registered or validated voters. The guide gives no strata or
+        cluster variables: YouGov draws a matched sample from its online panel.
   - id: "2024"
     label: "Cooperative Election Study Common Content, 2024 (Dataverse version 9.0)"
+    date: "2025-09-05"
     status: current
     sources: [ces2024-dta, ces2024-guide]
     tables:
@@ -83,3 +139,8 @@ releases:
         key: [caseid]
     design:
       weights: [commonweight]
+      note: >
+        commonweight weights all respondents to adults. The guide says to use commonpostweight
+        (not covered here) with any item from the post-election wave, and vvweight or
+        vvweight_post (not covered) for registered or validated voters. The guide gives no strata or
+        cluster variables: YouGov draws a matched sample from its online panel.

@@ -36,7 +36,7 @@ DATASET = "ces"
 sys.path.insert(0, str(ROOT / "build"))
 from guides import cumulative_entries, yearly_entries  # noqa: E402
 
-RULE_VERSION = "0.1"
+RULE_VERSION = "0.2"  # 0.2: labels with several parts; R's integer NA; plain storage note
 AUTHOR = "Claude (PublicDataToolkit Task 59)"
 DATE = "2026-11-20"
 
@@ -57,10 +57,12 @@ BUILD_CODE = {"03_read-common.R": "cumulative-build-read", "05_functions-stack.R
 # substantive answer. The CES never marks codes missing: the guides tabulate them with the
 # answers, and the Stata files store them as ordinary numbers. So a label rule is the only
 # source (STANDARD.md §4.2, option 3). Whole labels only: "Never Heard / Not Sure" stays valid.
+R_NA_INTEGER = -2147483648   # R's NA_integer_; see rule ces_r_integer_na
+
 MISSING_LABELS = [
     (re.compile(r"^skipped$", re.I), "skipped"),
     (re.compile(r"^not asked$", re.I), "not_asked"),
-    (re.compile(r"^(not sure|don'?t know)$", re.I), "dk"),
+    (re.compile(r"^(not sure|don'?t know|never heard)$", re.I), "dk"),
     (re.compile(r"^prefer not to say$", re.I), "refused"),
 ]
 
@@ -111,7 +113,8 @@ def build_variable(release, name, spec_entry, guide, frame, meta):
         fields["label"] = {"origin": "data_file", "source": data_src}
     if guide.get("description"):
         record["description"] = guide["description"]
-        fields["description"] = {"origin": "publisher", "source": guide_src, "location": guide["location"]}
+        fields["description"] = {"origin": "publisher", "source": guide_src, "location": guide["location"],
+                                 **({"note": guide["description_note"]} if guide.get("description_note") else {})}
     if guide.get("question"):
         record["questions"] = [{"text": guide["question"]}]
         fields["questions"] = {"origin": "rule", "rule": "ces_guide_text", "rule_version": RULE_VERSION,
@@ -134,8 +137,8 @@ def build_variable(release, name, spec_entry, guide, frame, meta):
         record["storage_type"] = "string"
     if "storage_type" in record:
         fields["storage_type"] = {"origin": "rule", "rule": "storage_type_from_values", "rule_version": RULE_VERSION,
-                                  "source": data_src, "note": "integer if every value is whole, else float; "
-                                                              "string for a text column."}
+                                  "source": data_src, "note": "Whole numbers if every value in the data is whole; "
+                                                              "otherwise numbers with decimals; text for a text column."}
     if spec_entry.get("measure"):
         record["measure"] = spec_entry["measure"]
         fields["measure"] = {"origin": "hand", "author": AUTHOR, "date": DATE}
@@ -147,11 +150,21 @@ def build_variable(release, name, spec_entry, guide, frame, meta):
     for code, lab in value_labels.items():
         code = as_code(code)
         entry = {"code": code, "label": lab, "kind": "valid"}
-        types = [t for pat, t in MISSING_LABELS if pat.search(lab.strip())]
-        if types:
+        # Each part of a label like "Never Heard / Not Sure" must be a non-answer.
+        parts = [p.strip() for p in lab.split(" / ")]
+        part_types = [[t for pat, t in MISSING_LABELS if pat.search(p)] for p in parts]
+        types = sorted({t for ts in part_types for t in ts}) if all(part_types) else []
+        if code == R_NA_INTEGER:
+            # R's integer NA, written into the Stata value labels by the cumulative file's R export.
+            entry.update(kind="missing", missing_types=["unspecified"],
+                         origin={"origin": "rule", "rule": "ces_r_integer_na", "rule_version": RULE_VERSION,
+                                 "source": data_src,
+                                 "note": f"-2147483648 is how R stores a missing whole number; the Stata value labels "
+                                         f"name it \"{lab}\". It occurs {counts.get(code, 0)} times in the data."})
+        elif types:
             entry.update(kind="missing", missing_types=types,
                          origin={"origin": "rule", "rule": "ces_missing_from_label", "rule_version": RULE_VERSION,
-                                 "source": data_src, "note": "The whole label says why there is no substantive answer; the publisher doesn't mark the code missing."})
+                                 "source": data_src, "note": "The whole label (each part, where it has several joined by ' / ') says why there is no substantive answer; the publisher doesn't mark the code missing."})
         values.append(entry)
     labelled = {v["code"] for v in values}
     if value_labels:
@@ -162,7 +175,16 @@ def build_variable(release, name, spec_entry, guide, frame, meta):
                                           "note": f"Occurs {n} times in the data; the file has no label for it."}})
                 report.append(f"`{release}` `{name}` code {code}: occurs {n} times, no value label; unresolved")
     if n_null and (values or record.get("measure") not in {"identifier", "weight"}):
-        if release == "cumulative":
+        if release == "cumulative" and name.startswith("voted_pres_"):
+            values.append({"code": ".", "label": "(Missing)", "kind": "missing", "missing_types": ["unspecified"],
+                           "origin": {"origin": "publisher", "source": guide_src,
+                                      "location": "\"Vote Choice Variables\", a note on missingness",
+                                      "note": "Stata system missing. The guide: as of V10, people who self-report "
+                                              "not turning out or not voting in a year's election at all have a "
+                                              "missing (NA) value for the variables starting with voted_pres_; "
+                                              "a missing value can also mean that the respondent did not take the "
+                                              "post-election wave."}})
+        elif release == "cumulative":
             values.append({"code": ".", "label": "(Missing)", "kind": "missing", "missing_types": ["unspecified"],
                            "origin": {"origin": "rule", "rule": "ces_system_missing", "rule_version": RULE_VERSION,
                                       "source": guide_src,
@@ -341,6 +363,27 @@ def compare_codes(spec, frames):
 
 # ---------------------------------------------------------------- main
 
+def add_variable_type(record, spec):
+    """variable_type (STANDARD.md §4.1) for the IDs, the year and the weights: a dated judgment
+    from build/slice.yaml, with the evidence for each type."""
+    by = dict(spec.get("variable_type_by") or {})
+    notes = by.pop("notes", {})
+    for vtype, names in (spec.get("variable_type") or {}).items():
+        if record["name"] in names:
+            record["variable_type"] = vtype
+            record["provenance"]["fields"]["variable_type"] = {
+                "origin": "hand", **by, **({"note": notes[vtype]} if vtype in notes else {})}
+
+
+def add_data_note(record, spec, release):
+    """A note from checking the data, where the guide says nothing (build/slice.yaml data_notes)."""
+    dn = spec.get("data_notes") or {}
+    note = ((dn.get("notes") or {}).get(release) or {}).get(record["name"])
+    if note and "notes" not in record:
+        record["notes"] = note
+        record["provenance"]["fields"]["notes"] = {"origin": "hand", "author": dn["author"], "date": dn["date"]}
+
+
 def main(releases=None):
     spec = load_slice()
     releases = releases or list(RELEASES)
@@ -351,6 +394,9 @@ def main(releases=None):
         text = (RAW / conf["guide_txt"]).read_text()
         guide = (cumulative_entries(text, set(names)) if release == "cumulative"
                  else yearly_entries(text, names))
+        # Text the guide gives outside its variable entries (build/slice.yaml guide_text).
+        for name, extra in ((spec.get("guide_text") or {}).get(release) or {}).items():
+            guide[name] = {**guide.get(name, {}), **extra}
         read = names + (["year"] if release == "cumulative" and "year" not in names else [])
         frame, meta = read_stata(release, read)
         absent = [n for n in names if n not in frame.columns]
@@ -366,6 +412,8 @@ def main(releases=None):
                 entry = next((v for v in spec["cumulative"].values()
                               if (v.get("from") or {}).get(int(release)) == name), {})
             rec, rep = build_variable(release, name, entry, guide.get(name, {}), frame, meta)
+            add_variable_type(rec, spec)
+            add_data_note(rec, spec, release)
             if not guide.get(name):
                 rep.append(f"`{release}` `{name}`: not in the guide; record from the data file only")
             records.append(rec)
