@@ -18,6 +18,8 @@ The cumulative file's build code (github.com/kuriwaki/cces_cumulative) has no li
 
 ## How to get the data
 
+Start with [`USING.md`](USING.md): install the shared library and `load` variables by name, every release stacked, with a report of where each column came from.
+
 The files are listed in [`sources.yaml`](sources.yaml), with where to get each and its checksum.
 
 ## How to use the metadata
