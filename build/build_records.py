@@ -375,6 +375,33 @@ def add_variable_type(record, spec):
                 "origin": "hand", **by, **({"note": notes[vtype]} if vtype in notes else {})}
 
 
+def add_role(record, spec, release, entry):
+    """role (STANDARD.md §4.1). By rule: identifier for the table's key and weight for the design's
+    weights (dataset.yaml); recode for a cumulative variable whose build code changes its codes
+    (codes_changed in build/slice.yaml); answer for a variable with question text. Otherwise the
+    judgment in build/slice.yaml (roles, with reasons in roles_by), which also overrides the rules.
+    The schema has no provenance entry for role, so the reasons stay in build/slice.yaml."""
+    import yaml as _yaml
+    ds = _yaml.safe_load((ROOT / "dataset.yaml").read_text())
+    rel = next(r for r in ds["releases"] if r["id"] == release)
+    key = {k for t in rel.get("tables") or [] for k in t.get("key") or []}
+    weights = {w if isinstance(w, str) else w["name"] for w in (rel.get("design") or {}).get("weights") or []}
+    hand = {(r, v): role for role, by_rel in (spec.get("roles") or {}).items()
+            for r, names in by_rel.items() for v in names}
+    name = record["name"]
+    changes = set(entry.get("changes") or []) | {c for cs in (entry.get("changes_by_year") or {}).values() for c in cs}
+    if (release, name) in hand:
+        record["role"] = hand[(release, name)]
+    elif name in key:
+        record["role"] = "identifier"
+    elif name in weights:
+        record["role"] = "weight"
+    elif release == "cumulative" and "codes_changed" in changes:
+        record["role"] = "recode"
+    elif record.get("questions"):
+        record["role"] = "answer"
+
+
 def add_data_note(record, spec, release):
     """A note from checking the data, where the guide says nothing (build/slice.yaml data_notes)."""
     dn = spec.get("data_notes") or {}
@@ -414,6 +441,7 @@ def main(releases=None):
             rec, rep = build_variable(release, name, entry, guide.get(name, {}), frame, meta)
             add_variable_type(rec, spec)
             add_data_note(rec, spec, release)
+            add_role(rec, spec, release, entry)
             if not guide.get(name):
                 rep.append(f"`{release}` `{name}`: not in the guide; record from the data file only")
             records.append(rec)

@@ -67,6 +67,9 @@ releases:
   - id: "cumulative"
     label: "Cumulative CES Common Content, 2006-2025 (Dataverse version 12.0)"
     date: "2026-07-14"
+    # Built from each year's common content, 2006-2025; of those, pdt-ces has 2020, 2022 and 2024.
+    kind: compiled
+    built_from: ["2020", "2022", "2024"]
     status: current
     sources: [cumulative-dta, cumulative-guide, cumulative-build-read, cumulative-build-functions, cumulative-build-stack]
     tables:
@@ -95,6 +98,7 @@ releases:
   - id: "2020"
     label: "Cooperative Election Study Common Content, 2020 (Dataverse version 4.0)"
     date: "2022-02-14"
+    kind: wave
     status: current
     sources: [ces2020-dta, ces2020-guide]
     tables:
@@ -112,6 +116,7 @@ releases:
   - id: "2022"
     label: "Cooperative Election Study Common Content, 2022 (Dataverse version 4.0)"
     date: "2024-04-23"
+    kind: wave
     status: current
     sources: [ces2022-dta, ces2022-guide]
     tables:
@@ -129,6 +134,7 @@ releases:
   - id: "2024"
     label: "Cooperative Election Study Common Content, 2024 (Dataverse version 9.0)"
     date: "2025-09-05"
+    kind: wave
     status: current
     sources: [ces2024-dta, ces2024-guide]
     tables:

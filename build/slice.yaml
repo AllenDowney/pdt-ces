@@ -185,3 +185,27 @@ data_notes:
         Yes here, and every respondent has a value. In 2020 those respondents weren't asked, and in
         2022 about half were. The cumulative guide says of its hispanic: "From 2024, the value ...
         for all those who said they were Hispanic appear to have been set to Yes."
+
+# role (STANDARD.md §4.1) where the build's rules can't tell it, by release. The rules: the
+# table's key gives identifier, the design's weights give weight, a cumulative variable whose
+# build code changes its codes gives recode, question text gives answer.
+roles:
+  recode:
+    cumulative: [pid7]
+    "2020": [pid7]
+    "2022": [pid7]
+    "2024": [pid7]
+  answer:
+    "2020": [birthyr]
+    "2022": [birthyr]
+    "2024": [birthyr]
+roles_by:
+  author: Claude (PublicDataToolkit Task 82)
+  date: "2026-12-02"
+  notes:
+    pid7: >
+      The cumulative guide: "[Based on branching from Partisan Identity question]"; the yearly
+      guides print its text as "$pid7text", piped from the pid3 question and its follow-ups.
+    birthyr: >
+      The respondent's year of birth, as the respondent gives it; the yearly guides don't list
+      it (it is kept with YouGov's panel profile), so there is no question text here.
