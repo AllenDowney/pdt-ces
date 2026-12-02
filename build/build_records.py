@@ -379,8 +379,7 @@ def add_role(record, spec, release, entry):
     """role (STANDARD.md §4.1). By rule: identifier for the table's key and weight for the design's
     weights (dataset.yaml); recode for a cumulative variable whose build code changes its codes
     (codes_changed in build/slice.yaml); answer for a variable with question text. Otherwise the
-    judgment in build/slice.yaml (roles, with reasons in roles_by), which also overrides the rules.
-    The schema has no provenance entry for role, so the reasons stay in build/slice.yaml."""
+    judgment in build/slice.yaml (roles, with reasons in roles_by), which also overrides the rules."""
     import yaml as _yaml
     ds = _yaml.safe_load((ROOT / "dataset.yaml").read_text())
     rel = next(r for r in ds["releases"] if r["id"] == release)
@@ -390,16 +389,23 @@ def add_role(record, spec, release, entry):
             for r, names in by_rel.items() for v in names}
     name = record["name"]
     changes = set(entry.get("changes") or []) | {c for cs in (entry.get("changes_by_year") or {}).values() for c in cs}
+    rule = {"origin": "rule", "rule": "ces_role", "rule_version": "0.1"}
+    by = dict(spec.get("roles_by") or {})
+    notes = by.pop("notes", {})
     if (release, name) in hand:
-        record["role"] = hand[(release, name)]
+        role, origin = hand[(release, name)], {"origin": "hand", **by, **({"note": " ".join(notes[name].split())} if name in notes else {})}
     elif name in key:
-        record["role"] = "identifier"
+        role, origin = "identifier", {**rule, "note": "In the table's key (dataset.yaml)."}
     elif name in weights:
-        record["role"] = "weight"
+        role, origin = "weight", {**rule, "note": "Named in the release's design weights (dataset.yaml)."}
     elif release == "cumulative" and "codes_changed" in changes:
-        record["role"] = "recode"
+        role, origin = "recode", {**rule, "note": "The cumulative file's build code changes its codes (build/slice.yaml, from the build code)."}
     elif record.get("questions"):
-        record["role"] = "answer"
+        role, origin = "answer", {**rule, "note": "The guide gives the question asked."}
+    else:
+        return
+    record["role"] = role
+    record["provenance"]["fields"]["role"] = origin
 
 
 def add_data_note(record, spec, release):
