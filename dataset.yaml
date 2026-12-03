@@ -63,6 +63,14 @@ dimensions:
     note: >-
       The cumulative file holds 20 years, 2006 to 2025, in its year column; each yearly file
       holds one year.
+pooling:
+  text: >-
+    The cumulative file pools the years with weight_cumulative, which is "weight divided by the
+    year-specific factors" in the guide's table (2.09 for 2020; 2.05 for 2022 and 2024), so it
+    "simply re-weights all years to have the same sample size". "For analyses that are done year by
+    year, using weight and weight_cumulative are equivalent."
+  source: cumulative-guide
+  location: "weight_cumulative, p. 12"
 releases:
   - id: "cumulative"
     label: "Cumulative CES Common Content, 2006-2025 (Dataverse version 12.0)"
