@@ -1,14 +1,13 @@
 {
- "pdt_version": "0.4.2",
- "inputs_sha256": "2c9701e6839510ef225fcdf66c2a71ed08e06f2291b16d33ae1ccca4e565980f",
- "generator_sha256": "cc3e2a5bd255a7a81368f454d6ccdd247fbe61ac41fb959dfa1423774bb91512",
+ "pdt_version": "0.5.0",
+ "inputs_sha256": "02f357d47a390e5d89c413696dd99f48cd08ae3ae6e6c7018fdd8cb01b13660a",
+ "generator_sha256": "276a2da125e2647666ed14e612f61b59be0d6f81dacd0925714bc994e39c11ca",
  "dataset": "ces",
  "files": [
   ".nojekyll",
   "about.html",
   "changes/2020--2022.html",
   "changes/2022--2024.html",
-  "changes/2024--cumulative.html",
   "index.html",
   "releases/2020-common.html",
   "releases/2022-common.html",
